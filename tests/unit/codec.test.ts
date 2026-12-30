@@ -25,7 +25,7 @@ test('a crowded random board survives the round trip', () => {
 })
 
 test('an empty board survives the round trip', () => {
-  expect(decodeBoard(encodeBoard(make([])))).toEqual({ joined: true, generation: 0, cells: [] })
+  expect(decodeBoard(encodeBoard(make([])))).toEqual({ joined: true, generation: 0, rule: 'B3/S23', cells: [] })
 })
 
 describe('links', () => {

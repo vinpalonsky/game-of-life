@@ -72,3 +72,14 @@ test('the import window fits a phone and leads to placing', async ({ page }) => 
   await page.touchscreen.tap(x + width / 2, y + height / 2)
   await expect(population(page)).toHaveText('5')
 })
+
+test('the rules can be changed on a phone and stay in view', async ({ page }) => {
+  await openEmpty(page)
+  await page.getByRole('button', { name: 'Menu' }).tap()
+  await page.getByLabel('Rules of this board').selectOption({ label: 'Life without Death, B3/S012345678' })
+  const { width } = page.viewportSize()!
+  const shown = (await page.locator('#rule-shown').boundingBox())!
+  expect(shown.x).toBeGreaterThanOrEqual(0)
+  expect(shown.x + shown.width).toBeLessThanOrEqual(width)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+})

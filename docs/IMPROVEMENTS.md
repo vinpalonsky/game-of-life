@@ -79,7 +79,7 @@ Every idea for this project, chosen or not. Ideas are never deleted; only their 
 - **Difficulty:** Easy. **Impact:** Medium.
 
 ### 10. Other rule sets
-- **Status:** chosen (2026-12-29; plan waiting for approval)
+- **Status:** done
 - **Now:** Only Conway's rules exist (`main.py:110-117`).
 - **After:** Visitors can pick known variants, such as HighLife or Day & Night, or write their own birth and survival numbers.
 - **Difficulty:** Easy. **Impact:** Medium.

@@ -8,6 +8,7 @@ import { Life, type Cell } from './life'
 import { centered, flip, PATTERNS, sizeOf, turn } from './patterns'
 import { fillRandom, MAX_SEED, newSeed, scatterPatterns } from './random'
 import { Renderer } from './render'
+import { CONWAY, explain, flickers, nameOf, readRule, RULES } from './rules'
 import { Store, type Settings } from './store'
 import { PALETTES } from './theme'
 
@@ -24,6 +25,8 @@ const start = get<HTMLSelectElement>('start')
 const density = get<HTMLInputElement>('density')
 const seed = get<HTMLInputElement>('seed')
 const speed = get<HTMLInputElement>('speed')
+const rule = get<HTMLSelectElement>('rule')
+const ruleText = get<HTMLInputElement>('rule-text')
 const edges = get<HTMLSelectElement>('edges')
 const theme = get<HTMLSelectElement>('theme')
 const shortcuts = get<HTMLInputElement>('shortcuts')
@@ -228,6 +231,7 @@ function changed(): void {
 }
 
 function show(saved: Board): void {
+  setRule(saved.rule)
   life.load(saved.cells, saved.generation)
   setEdges(saved.joined ? 'joined' : 'walls')
   changed()
@@ -236,10 +240,11 @@ function show(saved: Board): void {
 /** Replaces the whole board, with a way back if it had something on it. */
 function replace(message: string, change: () => void): void {
   const before = life.population ? encodeBoard(life) : null
+  const { speed } = store.settings
   play(false)
   change()
   changed()
-  toast(message, before ? { label: 'Undo', run: () => { play(false); show(decodeBoard(before)!) } } : undefined)
+  toast(message + slowed(speed), before ? { label: 'Undo', run: () => { play(false); show(decodeBoard(before)!) } } : undefined)
 }
 
 function randomBoard(number: number): void {
@@ -529,6 +534,54 @@ function listSaved(): void {
   }))
 }
 
+const CALM_SPEED = 4
+/** The speed before flickering rules lowered it, until the visitor chooses another. */
+let speedBefore: number | null = null
+
+function setRule(next: string): void {
+  if (next !== life.rule) {
+    life.rule = next
+    if (flickers(next)) {
+      if (store.settings.speed > CALM_SPEED) {
+        speedBefore = store.settings.speed
+        change({ speed: CALM_SPEED })
+      }
+    } else if (speedBefore) {
+      change({ speed: speedBefore })
+      speedBefore = null
+    }
+  }
+  showRule()
+}
+
+/** What to add to a message if the speed was lowered. */
+function slowed(before: number): string {
+  return store.settings.speed < before ? ` These rules flicker, so the speed is now ${CALM_SPEED} per second.` : ''
+}
+
+function chooseRule(next: string): void {
+  const { speed } = store.settings
+  setRule(next)
+  changed()
+  announce(`Rules: ${nameOf(next)}`)
+  if (slowed(speed)) toast(slowed(speed).trim())
+}
+
+function showRule(custom = !RULES.some((r) => r.rule === life.rule)): void {
+  rule.value = custom ? 'custom' : life.rule
+  get('custom-rule').hidden = !custom
+  ruleText.value = life.rule
+  const [stays, born] = explain(life.rule)
+  const note = custom ? 'B is for born and S for survives, each followed by numbers of living neighbors.' : RULES.find((r) => r.rule === life.rule)!.note
+  get('rule-note').textContent = `${note} ${stays} ${born}`
+  get('rule-shown').textContent = nameOf(life.rule)
+  get('rule-shown').hidden = life.rule === CONWAY
+  get('help-rule').textContent = nameOf(life.rule)
+  get('help-stays').textContent = stays
+  get('help-born').textContent = born
+  get('help-others').textContent = stays.includes('never') ? 'All other cells stay dead.' : 'All other cells die or stay dead.'
+}
+
 function setEdges(value: Settings['edges']): void {
   life.joined = value === 'joined'
   edges.value = value
@@ -584,7 +637,7 @@ onClick('clear', () => { openPanel(false); clearBoard() })
 onClick('share', () => void share())
 onClick('import', () => exchange.openImport())
 onClick('export', () => {
-  if (life.population) exchange.openExport(life.alive(), life.generation)
+  if (life.population) exchange.openExport(life.alive(), life.generation, life.rule)
   else toast('There is nothing to export. Draw something first.')
 })
 onClick('help', openHelp)
@@ -603,7 +656,28 @@ get('save').addEventListener('submit', (event) => {
     toast('This board could not be saved: the browser’s storage is full or blocked. Delete a saved board, or copy a link instead.')
   }
 })
-speed.addEventListener('input', () => change({ speed: speed.valueAsNumber }))
+speed.addEventListener('input', () => {
+  speedBefore = null
+  change({ speed: speed.valueAsNumber })
+})
+rule.addEventListener('change', () => {
+  if (rule.value !== 'custom') return chooseRule(rule.value)
+  showRule(true)
+  ruleText.focus()
+})
+get('custom-rule').addEventListener('submit', (event) => {
+  event.preventDefault()
+  const read = readRule(ruleText.value)
+  if ('problem' in read) {
+    toast(read.problem === 'flashes'
+      ? 'Births with 0 neighbors can flash the whole board, so this game does not play them.'
+      : 'Write rules like B36/S23, with numbers from 0 to 8.')
+    ruleText.focus()
+    return
+  }
+  chooseRule(read.rule)
+  if (get('custom-rule').hidden) rule.focus()
+})
 start.addEventListener('change', () => change({ start: start.value as Settings['start'] }))
 density.addEventListener('input', () => change({ density: density.valueAsNumber }))
 theme.addEventListener('change', () => change({ theme: theme.value as Settings['theme'] }))
@@ -620,16 +694,24 @@ for (const { shown, does } of SHORTCUTS) {
   get('keys').append(row)
 }
 
+for (const { rule: value } of RULES) rule.add(new Option(nameOf(value), value))
+rule.add(new Option('Custom', 'custom'))
+
 const exchange = new Exchange({
+  rule: () => life.rule,
   place(pattern) {
     openPanel(false)
     hold(pattern)
     announce(`${pattern.name}. Choose a place on the board.`)
     board.focus({ preventScroll: true })
   },
-  open({ name, cells }) {
+  open({ name, rule, cells }) {
     openPanel(false)
-    replace(`“${name}” is open. Press Play.`, () => life.load(centered(cells, life.rows / 2, life.cols / 2)))
+    replace(`“${name}” is open. Press Play.`, () => {
+      // Text that names no rules is for Conway's
+      setRule(rule ?? CONWAY)
+      life.load(centered(cells, life.rows / 2, life.cols / 2))
+    })
     lookAtCells()
     board.focus({ preventScroll: true })
   },
@@ -652,8 +734,10 @@ const guide = new Guide({
   },
 }, announce)
 
+/** Shows cells under Conway's rules, which the introduction teaches. */
 function replaceQuietly(cells: Cell[]): void {
   play(false)
+  setRule(CONWAY)
   life.load(cells)
   changed()
 }
@@ -671,10 +755,11 @@ function openLink(): boolean {
   keepBoard()
   const mine = store.last()
   if (mine && decodeBoard(mine)?.cells.length) keepCopy(mine)
+  const { speed } = store.settings
   show(shared)
   lookAtCells()
   listSaved()
-  toast('Shared board opened. Press Play.')
+  toast(`Shared board opened. Press Play.${slowed(speed)}`)
   return true
 }
 
@@ -693,6 +778,8 @@ function openFirstBoard(): void {
   const last = store.last()
   const saved = last && decodeBoard(last)
   if (saved && saved.cells.length) {
+    // The visitor already chose the speed for these rules
+    life.rule = saved.rule
     show(saved)
     lookAtCells()
   } else {
@@ -710,6 +797,7 @@ listPatterns()
 listSaved()
 setEdges(store.settings.edges)
 showSettings()
+showRule()
 showTool()
 
 new ResizeObserver(([entry]) => {

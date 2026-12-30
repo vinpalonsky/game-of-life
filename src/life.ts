@@ -1,3 +1,5 @@
+import { CONWAY, outcomes } from './rules'
+
 export const COLS = 512
 export const ROWS = 320
 /** How many generations a dead cell keeps fading. */
@@ -17,6 +19,8 @@ export class Life {
   generation = 0
   population = 0
   private nextAge: Uint8Array
+  private currentRule = CONWAY
+  private lives = outcomes(CONWAY)
 
   constructor(cols = COLS, rows = ROWS) {
     this.cols = cols
@@ -24,6 +28,15 @@ export class Life {
     this.age = new Uint8Array(cols * rows)
     this.nextAge = new Uint8Array(cols * rows)
     this.trail = new Uint8Array(cols * rows)
+  }
+
+  get rule(): string {
+    return this.currentRule
+  }
+
+  set rule(rule: string) {
+    this.currentRule = rule
+    this.lives = outcomes(rule)
   }
 
   isAlive(row: number, col: number): boolean {
@@ -62,7 +75,7 @@ export class Life {
   }
 
   step(): void {
-    const { cols, rows, age, nextAge: next, trail, joined } = this
+    const { cols, rows, age, nextAge: next, trail, joined, lives } = this
     let population = 0
 
     for (let row = 0; row < rows; row++) {
@@ -83,7 +96,7 @@ export class Life {
         const lived = age[i]
         const neighbors = left + middle + right - (lived ? 1 : 0)
 
-        if (neighbors === 3 || (neighbors === 2 && lived)) {
+        if (lives[lived ? 9 + neighbors : neighbors]) {
           next[i] = lived < 255 ? lived + 1 : 255
           trail[i] = 0
           population++

@@ -14,6 +14,9 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(page.getByText('The board is empty.')).toBeVisible()
     await page.waitForTimeout(300)
     expect(await problems()).toEqual([])
+    await page.getByLabel('Rules of this board').selectOption({ label: 'Day & Night, B3678/S34678' })
+    await page.getByLabel('Rules of this board').selectOption({ label: 'Custom' })
+    expect(await problems()).toEqual([])
     await page.locator('#board').focus()
     await page.keyboard.press('?')
     expect(await problems()).toEqual([])
@@ -39,11 +42,11 @@ test('the keyboard reaches every control and says what happens on the board', as
   await expect(page.locator('#announcer')).toHaveText(/^Row \d+, column \d+, dead$/)
 
   const reached = new Set<string>()
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 70; i++) {
     await page.keyboard.press('Tab')
     reached.add(await page.evaluate(() => document.activeElement?.id || document.activeElement?.textContent?.trim() || ''))
   }
-  for (const id of ['play', 'next', 'speed', 'zoom-fit', 'start', 'seed', 'share', 'save-name', 'import', 'export', 'edges', 'theme', 'shortcuts', 'help']) {
+  for (const id of ['play', 'next', 'speed', 'zoom-fit', 'start', 'seed', 'rule', 'share', 'save-name', 'import', 'export', 'edges', 'theme', 'shortcuts', 'help']) {
     expect(reached, id).toContain(id)
   }
 })
