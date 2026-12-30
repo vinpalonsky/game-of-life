@@ -11,14 +11,14 @@ Every idea for this project, chosen or not. Ideas are never deleted; only their 
 ## Vincenzo's ideas
 
 ### 1. Correct the errors
-- **Status:** chosen
+- **Status:** done
 - **Now:** The game crashes when more than 1,500 cells are alive (`main.py:160`) and when a drag reports a position past the right or bottom edge (`main.py:132`). Border cells never change, so gliders get stuck there (`main.py:99`). A click without movement does nothing and fast drags leave gaps (`main.py:179-185`). The generation number is one ahead of the board shown (`main.py:189-195`). One drawing call receives a row and column where it expects pixels (`main.py:133`).
 - **After:** Each bug is fixed and has a test that would catch it if it came back.
 - **Difficulty:** Easy. **Impact:** High.
 - **Risks:** Fixing the border means choosing what lies beyond the edge. The suggestion is to join opposite edges (see idea 9).
 
 ### 2. Improve it and leave it perfect
-- **Status:** chosen
+- **Status:** in progress
 - **Now:** The game is a working first version, and "perfect" has no clear finish line.
 - **After:** "Perfect" means the chosen ideas are finished, no known bugs remain, the automated checks pass, it works on phones and with a keyboard, and the documentation matches the code.
 - **Difficulty:** Medium. **Impact:** High.
@@ -42,21 +42,21 @@ Every idea for this project, chosen or not. Ideas are never deleted; only their 
 ## Python version and structure
 
 ### 5. Separate the rules from the window
-- **Status:** chosen
+- **Status:** done
 - **Now:** Importing `main.py` immediately opens a window (`main.py:67-68`), which makes the rules hard to test.
 - **After:** The rules live in their own file, and the window code only draws and reads input.
 - **Difficulty:** Easy. **Impact:** Medium.
 - **Risks:** Tests should cover the current behavior first.
 
 ### 6. Switch to pygame-ce
-- **Status:** chosen
+- **Status:** done
 - **Now:** `requirements.txt` asks for pygame 2.6.1, which has no ready-made package for Python 3.14.
 - **After:** It uses pygame-ce, a maintained variant that has one. The game code already ran with it unchanged.
 - **Difficulty:** Easy. **Impact:** Medium.
 - **Risks:** pygame and pygame-ce must not be installed together.
 
 ### 7. Keep the Python game as the original
-- **Status:** chosen
+- **Status:** done
 - **Now:** The Python game is the whole project, at the top of the repository.
 - **After:** The fixed Python game moves to `python/`, and the web version becomes the main project. This shows how the project evolved.
 - **Alternative:** Remove the Python version and leave it only in the git history.
@@ -73,7 +73,7 @@ Every idea for this project, chosen or not. Ideas are never deleted; only their 
 - **Risks:** It affects drawing, touch and sharing, so it is cheaper to build at the start than to add later.
 
 ### 9. Choose how edges behave
-- **Status:** chosen
+- **Status:** in progress
 - **Now:** The border is frozen.
 - **After:** Opposite edges join by default, so a glider leaving on the right returns on the left. A setting offers walls, where everything outside is dead.
 - **Difficulty:** Easy. **Impact:** Medium.
@@ -210,7 +210,7 @@ Every idea for this project, chosen or not. Ideas are never deleted; only their 
 ## Quality and security
 
 ### 29. Automated tests
-- **Status:** chosen
+- **Status:** in progress
 - **Now:** There are none.
 - **After:** Tests check the rules with known patterns, the reported bugs, and the main actions in a real browser.
 - **Difficulty:** Medium. **Impact:** High.

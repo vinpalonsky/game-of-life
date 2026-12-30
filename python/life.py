@@ -50,31 +50,24 @@ PATTERN_SHAPES = [
 def simulate_evolution(cells):
     next_cells = copy.deepcopy(cells)
 
-    for i in range(1, CELLS_ROWS-1):
-        for j in range(1, CELLS_COLUMNS-1):
-            next_cell = cells[i][j]
-            cell_alive_neigbours = 0
+    for i in range(CELLS_ROWS):
+        for j in range(CELLS_COLUMNS):
+            cell_alive_neighbours = 0
 
             for r in range(i-1, i+2):
                 for c in range(j-1, j+2):
-                    if r!=i or c!=j:
-                        if cells[r][c]==CELL_ALIVE:
-                            cell_alive_neigbours+=1
+                    # % joins opposite edges: what leaves on one side comes back on the other
+                    if (r!=i or c!=j) and cells[r%CELLS_ROWS][c%CELLS_COLUMNS]==CELL_ALIVE:
+                        cell_alive_neighbours+=1
 
-            if next_cell==CELL_ALIVE:
-                if cell_alive_neigbours<2:
-                    next_cell = CELL_DEAD
-                elif cell_alive_neigbours>3:
-                    next_cell = CELL_DEAD
-            else:
-                if cell_alive_neigbours==3:
-                    next_cell = CELL_ALIVE
+            if cells[i][j]==CELL_ALIVE:
+                survives = cell_alive_neighbours in (2, 3)
+                next_cells[i][j] = CELL_ALIVE if survives else CELL_DEAD
+            elif cell_alive_neighbours==3:
+                next_cells[i][j] = CELL_ALIVE
 
-            next_cells[i][j] = next_cell
+    cells[:] = next_cells
 
-    for i in range(CELLS_ROWS):
-        for j in range(CELLS_COLUMNS):
-            cells[i][j] = next_cells[i][j]
 def generate_random_cells(cells):
     shape_fits = lambda shape_size, row, col : row >= abs(shape_size[2]) and row <= CELLS_ROWS-shape_size[3]-1 and col >= abs(shape_size[0]) and col <= CELLS_COLUMNS-shape_size[1]-1
 

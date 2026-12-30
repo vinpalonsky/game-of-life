@@ -25,14 +25,14 @@ TOTAL_CELLS = CELLS_ROWS*CELLS_COLUMNS
 CELL_WIDTH = W_WIDTH//CELLS_COLUMNS
 CELL_HEIGHT = W_HEIGHT//CELLS_ROWS
 
-def draw_cells(surface, cells, live_cells_color):
-    population = 0
+def draw_cells(surface, cells):
+    population = sum(row.count(CELL_ALIVE) for row in cells)
+    color = live_cells_color(population)
 
     for i in range(CELLS_ROWS):
         for j in range(CELLS_COLUMNS):
             if cells[i][j]==CELL_ALIVE:
-                population+=1
-                pygame.draw.rect(surface, live_cells_color, pygame.Rect(CELL_WIDTH*j, CELL_HEIGHT*i, CELL_WIDTH, CELL_HEIGHT))
+                pygame.draw.rect(surface, color, pygame.Rect(CELL_WIDTH*j, CELL_HEIGHT*i, CELL_WIDTH, CELL_HEIGHT))
 
     return population
 
@@ -44,11 +44,20 @@ def draw_status(surface, font, generation, population):
     surface.blit(population_text, (TEXT_LEFT_MARGIN, TEXT_TOP_MARGIN+generation_text.get_height()+TEXT_SEPARATION))
 
 def live_cells_color(population):
-    return pygame.Color(BASE_COLOR).lerp(LERP_COLOR, population/(TOTAL_CELLS//5))
+    return pygame.Color(BASE_COLOR).lerp(LERP_COLOR, min(1, population/(TOTAL_CELLS//5)))
 
-def mouse_interaction(pos, edit_mode, cells):
-    (mouse_x, mouse_y) = pos
-    cells[mouse_y//CELL_HEIGHT][mouse_x//CELL_WIDTH] = CELL_ALIVE if edit_mode==CREATE_CELL else CELL_DEAD
+def mouse_interaction(start, end, edit_mode, cells):
+    """Edit every cell between two window positions, so fast movements leave no gaps."""
+    (start_x, start_y), (end_x, end_y) = start, end
+    steps = max(abs(end_x-start_x)//CELL_WIDTH, abs(end_y-start_y)//CELL_HEIGHT) + 1
+
+    for step in range(steps+1):
+        row = round(start_y+(end_y-start_y)*step/steps)//CELL_HEIGHT
+        col = round(start_x+(end_x-start_x)*step/steps)//CELL_WIDTH
+
+        # While dragging, the mouse can leave the window
+        if 0<=row<CELLS_ROWS and 0<=col<CELLS_COLUMNS:
+            cells[row][col] = CELL_ALIVE if edit_mode==CREATE_CELL else CELL_DEAD
 
 def main():
     pygame.init()
@@ -61,7 +70,6 @@ def main():
     running = True
     simulate = False
     generation = 0
-    population = 0
 
     generate_random_cells(cells)
 
@@ -84,15 +92,17 @@ def main():
                 (button1, _, button3) = event.buttons
                 if not button1 and not button3: continue
 
-                mouse_interaction(event.pos, CREATE_CELL if button1 else DELETE_CELL, cells)
-
-        surface.fill(BACKGROUND_COLOR)
-        population = draw_cells(surface, cells, live_cells_color(population))
+                previous_pos = (event.pos[0]-event.rel[0], event.pos[1]-event.rel[1])
+                mouse_interaction(previous_pos, event.pos, CREATE_CELL if button1 else DELETE_CELL, cells)
+            if event.type == pygame.MOUSEBUTTONDOWN and event.button in (pygame.BUTTON_LEFT, pygame.BUTTON_RIGHT):
+                mouse_interaction(event.pos, event.pos, CREATE_CELL if event.button == pygame.BUTTON_LEFT else DELETE_CELL, cells)
 
         if simulate:
             simulate_evolution(cells)
             generation+=1
 
+        surface.fill(BACKGROUND_COLOR)
+        population = draw_cells(surface, cells)
         draw_status(surface, font, generation, population)
         pygame.display.flip()
         clock.tick(FPS)

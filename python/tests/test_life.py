@@ -63,3 +63,17 @@ def test_random_start_adds_cells():
     cells = empty_board()
     life.generate_random_cells(cells)
     assert alive_in(cells)
+
+
+def test_lonely_corner_cell_dies():
+    assert evolve({(0, 0)}) == set()
+
+
+def test_opposite_edges_are_joined():
+    last = life.CELLS_ROWS-1
+    assert evolve({(0, 9), (0, 10), (0, 11)}) == {(last, 10), (0, 10), (1, 10)}
+
+
+def test_glider_crosses_the_corner_and_survives():
+    glider = {(60 + y, 60 + x) for x, y in life.PATTERN_SHAPES[5]["shape"]}
+    assert len(evolve(glider, 400)) == 5
