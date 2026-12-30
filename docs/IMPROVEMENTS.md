@@ -296,7 +296,7 @@ Every idea for this project, chosen or not. Ideas are never deleted; only their 
 
 ## Plan for the chosen ideas
 
-**Status:** stages 1 to 5 approved on 2026-12-29; stage 6 needs separate approval. All work happens on the branch `improve-and-web`, one idea at a time, with small commits.
+**Status:** stages 1 to 5 done; stage 6 is waiting for approval (2026-12-29). All work happens on the branch `improve-and-web`, one idea at a time, with small commits.
 
 1. **Python game (29, 5, 1, 9, 6, 7):** Write tests for the current behavior, separate the rules from the window, fix each bug with its own test, join the edges, switch to pygame-ce, and move the game to `python/`.
 2. **Web foundation (3, 8, 9, 29):** Build the TypeScript rules and check them against the same patterns as Python. Add a 512 by 320 board on a canvas, with pan, zoom and an edge setting.
