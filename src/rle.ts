@@ -1,11 +1,12 @@
 import { COLS, ROWS, type Cell } from './life'
+import { CONWAY, readRule } from './rules'
 
-export type RleProblem = 'nothing' | 'damaged' | 'unfinished' | 'empty' | 'large' | 'rules'
-export interface RlePattern { name: string | null; cells: Cell[] }
+export type RleProblem = 'nothing' | 'damaged' | 'unfinished' | 'empty' | 'large' | 'rules' | 'flashes'
+/** The rule is null when the text does not name one. */
+export interface RlePattern { name: string | null; rule: string | null; cells: Cell[] }
 
 export const RLE_LIMIT = 1_000_000
 const LINE = 70
-const CONWAY = new Set(['b3/s23', 'b3s23', 's23/b3', '23/3', 'life'])
 
 /**
  * Reads RLE, the text format of most Game of Life programs: "3o" is three living cells, "2b" two dead ones,
@@ -14,7 +15,7 @@ const CONWAY = new Set(['b3/s23', 'b3s23', 's23/b3', '23/3', 'life'])
 export function readRle(text: string): RlePattern | { problem: RleProblem } {
   if (text.length > RLE_LIMIT) return { problem: 'large' }
   let name: string | null = null
-  let rule = 'life'
+  let ruleText: string | null = null
   let body = ''
   for (const raw of text.split(/\r\n|\r|\n/)) {
     const line = raw.trim()
@@ -22,8 +23,7 @@ export function readRle(text: string): RlePattern | { problem: RleProblem } {
     if (line.startsWith('#')) {
       if (/^#N\s/.test(line)) name = line.slice(2).trim() || null
     } else {
-      // What follows ":" is only the shape of the board
-      if (header) rule = (header[1] ?? 'life').split(':')[0].toLowerCase()
+      if (header) ruleText = header[1] ?? null
       // Text copied without line breaks has cells right after the header
       body += header ? line.slice(header[0].length) : line
       // Everything after the end is notes
@@ -32,7 +32,8 @@ export function readRle(text: string): RlePattern | { problem: RleProblem } {
   }
 
   if (!text.trim()) return { problem: 'nothing' }
-  if (!CONWAY.has(rule)) return { problem: 'rules' }
+  const read = ruleText === null ? { rule: null } : readRule(ruleText)
+  if ('problem' in read) return { problem: read.problem === 'flashes' ? 'flashes' : 'rules' }
   body = body.replace(/\s/g, '')
   const end = body.indexOf('!')
   if (end >= 0) body = body.slice(0, end)
@@ -63,11 +64,11 @@ export function readRle(text: string): RlePattern | { problem: RleProblem } {
     }
   }
   if (!cells.length) return { problem: 'empty' }
-  return { name, cells: cells.map(([r, c]) => [r - top, c - left]) }
+  return { name, rule: read.rule, cells: cells.map(([r, c]) => [r - top, c - left]) }
 }
 
 /** Writes living cells, ordered by row and column, as RLE. */
-export function writeRle(cells: Iterable<Cell>): string {
+export function writeRle(cells: Iterable<Cell>, rule = CONWAY): string {
   const all = [...cells]
   let left = Infinity
   let right = 0
@@ -105,5 +106,5 @@ export function writeRle(cells: Iterable<Cell>): string {
     lines[lines.length - 1] += part
   }
   const size = all.length ? `x = ${right - left + 1}, y = ${row - top + 1}` : 'x = 0, y = 0'
-  return `${size}, rule = B3/S23\n${lines.join('\n')}\n`
+  return `${size}, rule = ${rule}\n${lines.join('\n')}\n`
 }

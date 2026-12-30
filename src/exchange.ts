@@ -1,9 +1,13 @@
 import type { Cell } from './life'
 import { sizeOf } from './patterns'
+import { CONWAY, nameOf } from './rules'
 import { readRle, RLE_LIMIT, writeRle, type RleProblem } from './rle'
 
-export interface Imported { name: string; cells: readonly Cell[] }
+/** The rule is null when the text does not name one. */
+export interface Imported { name: string; rule: string | null; cells: readonly Cell[] }
 export interface ExchangeActions {
+  /** The rules of the current board. */
+  rule(): string
   place(pattern: Imported): void
   open(pattern: Imported): void
 }
@@ -14,7 +18,8 @@ const PROBLEMS: Record<RleProblem, string> = {
   unfinished: 'The end is missing. Copy the whole pattern, up to the “!”.',
   empty: 'This pattern has no living cells.',
   large: 'This pattern is larger than the board, which has 512 × 320 cells.',
-  rules: 'This pattern was made for other rules. This game only plays Conway’s, called B3/S23.',
+  rules: 'This pattern was made for a kind of rules this game cannot play. It plays rules written like B36/S23.',
+  flashes: 'These rules bring empty space to life all at once, which can flash the whole board, so this game does not play them.',
 }
 
 const get = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T
@@ -34,15 +39,17 @@ export class Exchange {
   private exported = get<HTMLTextAreaElement>('export-text')
   private fileName = ''
   private generation = 0
+  private actions: ExchangeActions
 
   constructor(actions: ExchangeActions) {
+    this.actions = actions
     this.text.addEventListener('input', () => {
       this.fileName = ''
       this.file.value = ''
       this.check()
     })
     this.file.addEventListener('change', () => void this.readFile())
-    get('import-place').addEventListener('click', () => this.use(actions.place))
+    get('import-place').addEventListener('click', () => this.place())
     get('import-open').addEventListener('click', () => this.use(actions.open))
     get('export-copy').addEventListener('click', () => void this.copy())
     get('export-download').addEventListener('click', () => this.download())
@@ -56,8 +63,8 @@ export class Exchange {
     this.text.select()
   }
 
-  openExport(cells: Iterable<Cell>, generation: number): void {
-    this.exported.value = writeRle(cells)
+  openExport(cells: Iterable<Cell>, generation: number, rule: string): void {
+    this.exported.value = writeRle(cells, rule)
     this.generation = generation
     const { 1: cols, 2: rows } = /^x = (\d+), y = (\d+)/.exec(this.exported.value)!
     get('export-size').textContent = `All living cells, ${cols} × ${rows}. Other Game of Life sites and programs can open this.`
@@ -74,8 +81,9 @@ export class Exchange {
       return null
     }
     const name = (result.name ?? this.fileName).slice(0, 40) || 'Imported pattern'
-    status.textContent = `${name}: ${describe(result.cells)}`
-    return { name, cells: result.cells }
+    const { rule, cells } = result
+    status.textContent = `${name}: ${describe(cells)}${rule && rule !== CONWAY ? ` Rules: ${nameOf(rule)}.` : ''}`
+    return { name, rule, cells }
   }
 
   private async readFile(): Promise<void> {
@@ -93,6 +101,14 @@ export class Exchange {
     } catch {
       get('import-result').textContent = 'The file could not be read. Choose it again, or paste its text.'
     }
+  }
+
+  /** A pattern would behave differently under the rules of another board. */
+  private place(): void {
+    const rule = this.check()?.rule
+    const current = this.actions.rule()
+    if (!rule || rule === current) return this.use(this.actions.place)
+    get('import-result').textContent = `This pattern needs ${nameOf(rule)}, but your board plays ${nameOf(current)}. Open it as a new board instead.`
   }
 
   private use(action: (pattern: Imported) => void): void {

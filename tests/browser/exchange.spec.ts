@@ -49,7 +49,8 @@ test('problems are explained and the board stays the same', async ({ page }) => 
   for (const [bad, reason] of [
     ['<img src=x onerror=alert(1)>', 'not a pattern in RLE'],
     ['bo$2bo$3o', 'end is missing'],
-    ['x = 1, y = 1, rule = B36/S23\no!', 'other rules'],
+    ['x = 1, y = 1, rule = WireWorld\no!', 'a kind of rules this game cannot play'],
+    ['x = 1, y = 1, rule = B0/S\no!', 'can flash the whole board'],
     ['600o!', 'larger than the board'],
     ['3b!', 'no living cells'],
   ]) {

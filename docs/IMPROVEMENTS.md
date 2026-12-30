@@ -79,11 +79,13 @@ Every idea for this project, chosen or not. Ideas are never deleted; only their 
 - **Difficulty:** Easy. **Impact:** Medium.
 
 ### 10. Other rule sets
-- **Status:** proposed (left for later)
+- **Status:** done
 - **Now:** Only Conway's rules exist (`main.py:110-117`).
 - **After:** Visitors can pick known variants, such as HighLife or Day & Night, or write their own birth and survival numbers.
 - **Difficulty:** Easy. **Impact:** Medium.
 - **Risks:** Some rule sets flash the whole screen, so they need the protection in idea 27.
+- **Measured:** From a random start, Seeds changes 42% of all cells every generation and Replicator 50%, against 5% for Conway's rules. A test rule with births at 0 neighbors changed 82%.
+- **Plan:** The rules menu offers Conway, HighLife, Day & Night, Seeds, Life without Death, Maze and custom numbers. The rule travels with saved boards, links and RLE files, and older links still open as Conway's. Rules with births at 1 or 2 neighbors lower the speed to 4 generations per second when chosen, which visitors can raise. Births at 0 neighbors are refused. The Python game keeps Conway's rules only.
 
 ### 11. Run the simulation in the background
 - **Status:** proposed (left for later)

@@ -12,11 +12,11 @@ const cellsOf = (text: string) => {
 describe('reading', () => {
   test('a complete file, with its name', () => {
     const text = '#N Glider\n#O Richard K. Guy\n#C www.conwaylife.com/wiki/Glider\nx = 3, y = 3, rule = B3/S23\nbob$2bo$3o!\nignored notes'
-    expect(readRle(text)).toEqual({ name: 'Glider', cells: GLIDER })
+    expect(readRle(text)).toEqual({ name: 'Glider', rule: 'B3/S23', cells: GLIDER })
   })
 
   test('only the cells, without a header', () => {
-    expect(readRle('bo$2bo$3o!')).toEqual({ name: null, cells: GLIDER })
+    expect(readRle('bo$2bo$3o!')).toEqual({ name: null, rule: null, cells: GLIDER })
   })
 
   test('Windows line endings, spaces and lines cut anywhere', () => {
@@ -32,14 +32,14 @@ describe('reading', () => {
     expect(cellsOf('x = 9, y = 9\n4$5bo$6bo$4b3o!')).toEqual(GLIDER)
   })
 
-  test.each(['B3/S23', 'b3/s23', '23/3', 'S23/B3', 'B3/S23:T100,100', 'Life'])('the rule %s is Conway’s', (rule) => {
-    expect(cellsOf(`x = 3, y = 3, rule = ${rule}\nbo$2bo$3o!`)).toEqual(GLIDER)
+  test.each([['23/3', 'B3/S23'], ['Life', 'B3/S23'], ['b36/s23', 'B36/S23'], ['B2/S:T9,9', 'B2/S']])('the rule %s is %s', (text, rule) => {
+    expect(readRle(`x = 3, y = 3, rule = ${text}\nbo$2bo$3o!`)).toEqual({ name: null, rule, cells: GLIDER })
   })
 })
 
 describe('refusing', () => {
-  test.each(['B36/S23', '23/36', 'WireWorld', 'B3/S23History'])('other rules: %s', (rule) => {
-    expect(cellsOf(`x = 1, y = 1, rule = ${rule}\no!`)).toBe('rules')
+  test.each([['WireWorld', 'rules'], ['B3/S23History', 'rules'], ['B0/S', 'flashes']])('the rule %s: %s', (rule, problem) => {
+    expect(cellsOf(`x = 1, y = 1, rule = ${rule}\no!`)).toBe(problem)
   })
 
   test.each([
@@ -66,6 +66,10 @@ test('a file just under the size limit is read', () => {
 describe('writing', () => {
   test('a glider, placed anywhere', () => {
     expect(writeRle(GLIDER.map(([r, c]) => [r + 100, c + 200] as Cell))).toBe('x = 3, y = 3, rule = B3/S23\nbo$2bo$3o!\n')
+  })
+
+  test('the rules are included', () => {
+    expect(writeRle([[0, 0]], 'B36/S23')).toBe('x = 1, y = 1, rule = B36/S23\no!\n')
   })
 
   test('empty rows are counted', () => {

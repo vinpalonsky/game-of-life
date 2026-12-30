@@ -20,6 +20,7 @@ This project has two versions: the web page, and the [original Python game](#the
 - Change the speed, advance one generation at a time, or return to where the run started
 - Join the edges of the board or close them with walls
 - Save boards on your device, or share them with a link
+- Play other rules, such as HighLife, Seeds and Maze, or write your own
 - Import and export patterns in RLE, the text format used by [LifeWiki](https://conwaylife.com/wiki/) and most Game of Life programs
 - Play without internet after the first visit, and install it like an app
 
@@ -62,7 +63,8 @@ It is written in TypeScript, with no interface framework, and drawn on a canvas.
 
 | File in `src/` | Responsibility |
 |---|---|
-| `life.ts` | The rules, cell ages and edges |
+| `life.ts` | The board: generations, cell ages and edges |
+| `rules.ts` | The rule sets, and reading rules such as B36/S23 |
 | `patterns.ts`, `random.ts` | The pattern library and repeatable random boards |
 | `camera.ts`, `render.ts`, `theme.ts` | Zoom and position, drawing, and colors |
 | `input.ts` | Mouse, pen and touch |
@@ -72,7 +74,7 @@ It is written in TypeScript, with no interface framework, and drawn on a canvas.
 | `main.ts` | Connects everything to the page |
 | `sw.js` | Playing without internet |
 
-Both versions are tested against the same [known results](tests/known-results.json), so their rules can't drift apart. GitHub runs every test on each change, and publishes `main` only if they all pass.
+Both versions are tested against the same [known results](tests/known-results.json), so Conway's rules can't drift apart. Other rules are only in the web version. GitHub runs every test on each change, and publishes `main` only if they all pass.
 
 Ideas and their status are in [docs/IMPROVEMENTS.md](docs/IMPROVEMENTS.md).
 
