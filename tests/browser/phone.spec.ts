@@ -38,6 +38,7 @@ test('the menu opens as a sheet, and choosing a pattern closes it', async ({ pag
   await page.getByRole('button', { name: 'Menu' }).tap()
   await page.getByRole('button', { name: 'Pulsar' }).tap()
   await expect(page.locator('#panel')).toBeHidden()
+  expect((await page.locator('.strip').boundingBox())!.height).toBeLessThan(70)
   const { x, y, width, height } = await boardBox(page)
   await page.touchscreen.tap(x + width / 2, y + height / 2)
   await expect(population(page)).toHaveText('48')

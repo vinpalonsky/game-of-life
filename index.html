@@ -6,6 +6,12 @@
     <title>Game of Life</title>
     <meta name="description" content="Draw living cells, press Play and watch what they become. Conway’s Game of Life in your browser.">
     <meta name="theme-color" content="#efe6f1">
+    <meta property="og:title" content="Game of Life">
+    <meta property="og:description" content="Draw living cells, press Play and watch what they become.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://vinpalonsky.github.io/game-of-life/">
+    <meta property="og:image" content="https://vinpalonsky.github.io/game-of-life/social.png">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="apple-touch-icon" href="./icon-192.png">
     <link rel="icon" href="./icon.svg" type="image/svg+xml">
@@ -95,21 +101,23 @@
           <label class="field" for="density" id="density-field"><span>Living cells: <output id="density-text" for="density"></output></span>
             <input id="density" name="density" type="range" min="5" max="60" step="5">
           </label>
-          <label class="field" for="seed">Board number
-            <input id="seed" name="seed" type="number" inputmode="numeric" min="0" max="999999" step="1" autocomplete="off">
-          </label>
+          <div class="join">
+            <label class="field" for="seed">Board number
+              <input id="seed" name="seed" type="number" inputmode="numeric" min="0" max="999999" step="1" autocomplete="off">
+            </label>
+            <button type="button" id="repeat" aria-label="Open this board number">Open</button>
+          </div>
           <p class="note">The same number always gives the same board.</p>
           <div class="row">
             <button type="button" id="random">New random board</button>
-            <button type="button" id="repeat">Use this number</button>
-            <button type="button" id="clear">Clear the board</button>
+            <button type="button" id="clear" aria-label="Clear the board">Clear</button>
           </div>
         </section>
 
         <section aria-labelledby="keep-title">
           <h2 id="keep-title">Keep and share</h2>
           <button type="button" id="share">Copy a link to this board</button>
-          <form id="save">
+          <form id="save" class="join">
             <label class="field" for="save-name">Save on this device
               <input id="save-name" name="board-name" type="text" maxlength="40" autocomplete="off" placeholder="My glider race…">
             </label>
@@ -146,7 +154,7 @@
     <p id="announcer" class="hidden" aria-live="polite"></p>
 
     <dialog id="help-dialog" aria-labelledby="help-title">
-      <h2 id="help-title">Rules and shortcuts</h2>
+      <h2 id="help-title" tabindex="-1" autofocus>Rules and shortcuts</h2>
       <p>Every cell looks at its 8 neighbors.</p>
       <ul>
         <li>A living cell stays alive with 2 or 3 living neighbors.</li>

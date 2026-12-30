@@ -25,7 +25,7 @@ Every idea for this project, chosen or not. Ideas are never deleted; only their 
 - **Risks:** Without a definition like this one, the work would never end.
 
 ### 3. Make it a web page
-- **Status:** chosen
+- **Status:** done
 - **Now:** Playing requires Python, pygame and a terminal.
 - **After:** The game opens from a link. The suggestion is to rewrite it in TypeScript (JavaScript with error checking), built with Vite (a tool that prepares web pages for publishing), drawn on an HTML canvas, with no interface framework.
 - **Alternative:** pygbag converts pygame code to run in a browser. It reuses the Python code, but the first load is heavy, and phone controls, accessibility and page design are much harder.
@@ -66,14 +66,14 @@ Every idea for this project, chosen or not. Ideas are never deleted; only their 
 ## Simulation
 
 ### 8. Larger board with pan and zoom
-- **Status:** chosen
+- **Status:** done
 - **Now:** The board is fixed at 100 by 75 cells in an 800 by 600 window (`main.py:4-21`).
 - **After:** The board is much larger, and visitors can move around it and zoom.
 - **Difficulty:** Medium. **Impact:** High.
 - **Risks:** It affects drawing, touch and sharing, so it is cheaper to build at the start than to add later.
 
 ### 9. Choose how edges behave
-- **Status:** in progress
+- **Status:** done
 - **Now:** The border is frozen.
 - **After:** Opposite edges join by default, so a glider leaving on the right returns on the left. A setting offers walls, where everything outside is dead.
 - **Difficulty:** Easy. **Impact:** Medium.
@@ -95,20 +95,20 @@ Every idea for this project, chosen or not. Ideas are never deleted; only their 
 ## Features
 
 ### 12. Speed, single step and reset
-- **Status:** chosen
+- **Status:** done
 - **Now:** Space starts and stops the game at a fixed 30 generations per second.
 - **After:** There is a speed slider, a button to advance one generation, and a reset that returns to the drawing the run started from.
 - **Difficulty:** Easy. **Impact:** High.
 
 ### 13. Undo and step back
-- **Status:** proposed (left for later)
+- **Status:** proposed (left for later; a cleared or replaced board can already be brought back with Undo)
 - **Now:** Pressing C or R destroys a drawing for good.
 - **After:** Drawing and clearing can be undone, and recent generations can be replayed backwards.
 - **Difficulty:** Medium. **Impact:** Medium.
 - **Risks:** The history needs a limit to control memory use.
 
 ### 14. Pattern library
-- **Status:** chosen
+- **Status:** done
 - **Now:** Nine unnamed patterns exist only as random starting pieces (`main.py:27-64`).
 - **After:** Visitors browse named patterns with previews and place, rotate or flip them. New additions could include glider guns.
 - **Difficulty:** Medium. **Impact:** High.
@@ -121,21 +121,21 @@ Every idea for this project, chosen or not. Ideas are never deleted; only their 
 - **Risks:** Imported text must be checked and limited in size.
 
 ### 16. Share a board with a link
-- **Status:** chosen
+- **Status:** done
 - **Now:** There is no way to show someone a creation.
 - **After:** A button copies a link that contains the board, so no server is needed.
 - **Difficulty:** Medium. **Impact:** High.
 - **Risks:** Links have a practical length limit. Very large boards would need idea 15.
 
 ### 17. Save boards on the device
-- **Status:** chosen
+- **Status:** done
 - **Now:** Closing the game loses everything.
 - **After:** The last board returns automatically, and favorites can be saved in the browser.
 - **Difficulty:** Easy. **Impact:** Medium.
 - **Risks:** Clearing browser data deletes them.
 
 ### 18. Better random starts
-- **Status:** chosen
+- **Status:** done
 - **Now:** Up to 20 known patterns are placed at random, and those that do not fit are silently skipped (`main.py:135-148`). The start is never truly random.
 - **After:** Visitors choose between scattered patterns and random cells, control the density, and can repeat a start using its number.
 - **Difficulty:** Easy. **Impact:** Medium.
@@ -161,33 +161,33 @@ Every idea for this project, chosen or not. Ideas are never deleted; only their 
 ## Look and ease of use
 
 ### 22. A distinctive visual design with themes
-- **Status:** chosen
+- **Status:** done
 - **Now:** White cells on black, with the numbers drawn over the top-left cells (`main.py:195-199`).
 - **After:** The page has its own identity, separate controls, and light and dark themes.
 - **Difficulty:** Medium. **Impact:** High.
 
 ### 23. Color cells by age, with fading trails
-- **Status:** chosen
+- **Status:** done
 - **Now:** All cells share one color that turns red as the population grows. At a normal start of about 160 cells the change is only about 11 percent, so it is barely visible.
 - **After:** New, old and recently dead cells look different, which makes movement easy to follow.
 - **Difficulty:** Easy. **Impact:** High.
 - **Risks:** The colors must also work for color-blind visitors.
 
 ### 24. Complete drawing tools and touch support
-- **Status:** chosen
+- **Status:** done (tested with simulated touch; a check on a real phone is pending)
 - **Now:** Drawing only works by dragging, and erasing requires the right mouse button, which phones lack.
 - **After:** There are pen, eraser and move tools, with smooth lines, and two fingers zoom and move the board.
 - **Difficulty:** Medium. **Impact:** High.
 - **Risks:** Needs testing on a real phone.
 
 ### 25. Shortcuts and a help panel
-- **Status:** chosen
+- **Status:** done
 - **Now:** Nothing on screen explains the keys, and the README omits the mouse and Esc.
 - **After:** The existing keys (Space, R and C) still work, more are added, and a panel lists them.
 - **Difficulty:** Easy. **Impact:** Medium.
 
 ### 26. A welcoming first visit
-- **Status:** chosen
+- **Status:** done
 - **Now:** The game opens paused, with no explanation.
 - **After:** An attractive pattern is already moving, and a short, skippable guide teaches the rules through play.
 - **Difficulty:** Medium. **Impact:** High.
@@ -195,7 +195,7 @@ Every idea for this project, chosen or not. Ideas are never deleted; only their 
 ## Accessibility
 
 ### 27. Usable by everyone
-- **Status:** chosen
+- **Status:** done
 - **Now:** Drawing requires a mouse, and patterns can flicker at 30 changes per second, which may be uncomfortable or unsafe for people sensitive to flashing.
 - **After:** The board can be edited with the keyboard, controls work with screen readers, contrast is sufficient, the default speed is gentle, and the device's reduced-motion setting is respected.
 - **Difficulty:** Medium. **Impact:** High.
@@ -210,26 +210,26 @@ Every idea for this project, chosen or not. Ideas are never deleted; only their 
 ## Quality and security
 
 ### 29. Automated tests
-- **Status:** in progress
+- **Status:** done
 - **Now:** There are none.
 - **After:** Tests check the rules with known patterns, the reported bugs, and the main actions in a real browser.
 - **Difficulty:** Medium. **Impact:** High.
 
 ### 30. Automatic checks on GitHub
-- **Status:** chosen
+- **Status:** in progress (written; it first runs when the branch is pushed)
 - **Now:** Nothing checks a change before it reaches `main`.
 - **After:** GitHub Actions (free automation for public repositories) runs the tests on each change, and only publishes if they pass.
 - **Difficulty:** Easy. **Impact:** High.
 - **Risks:** Depends on idea 29.
 
 ### 31. Private and safe by default
-- **Status:** chosen
+- **Status:** done (Vincenzo still needs to revoke the old token on GitHub)
 - **Now:** A GitHub token was stored in the local `origin` address. The address was cleaned on 2026-12-29, and no token was found in the git history. Vincenzo still needs to revoke the token on GitHub.
 - **After:** The page has no trackers or outside scripts, shared links and imports are validated, and GitHub's secret scanning is confirmed to be on.
 - **Difficulty:** Easy. **Impact:** Medium.
 
 ### 32. Install it and play offline
-- **Status:** chosen
+- **Status:** done
 - **Now:** The game cannot be added to a phone.
 - **After:** The page can be installed like an app and works without internet.
 - **Difficulty:** Easy. **Impact:** Medium.
@@ -238,13 +238,13 @@ Every idea for this project, chosen or not. Ideas are never deleted; only their 
 ## Documentation and repository
 
 ### 33. Rewrite the README
-- **Status:** chosen
+- **Status:** done
 - **Now:** Setup covers only Windows, some controls are missing, and the clone link uses an old username.
 - **After:** It starts with the live link and a current image, then covers controls, setup on each system, and how the project works.
 - **Difficulty:** Easy. **Impact:** High.
 
 ### 34. Add a license
-- **Status:** chosen
+- **Status:** done
 - **Now:** Without a license, others have no clear permission to reuse the code.
 - **After:** The MIT license lets anyone reuse it while keeping the credit.
 - **Difficulty:** Easy. **Impact:** Medium.
@@ -286,6 +286,13 @@ Every idea for this project, chosen or not. Ideas are never deleted; only their 
 - **After:** The graphics card simulates millions of cells at once.
 - **Difficulty:** Hard. **Impact:** Medium.
 - **Risks:** It is harder to test and conflicts with idea 38. It is unnecessary at normal board sizes.
+
+### 40. Test in Firefox and Safari
+- **Status:** proposed
+- **Now:** The automatic browser tests only use Chrome, on a computer and on a simulated phone.
+- **After:** The same tests also run in Firefox and in WebKit, the engine behind Safari.
+- **Difficulty:** Easy. **Impact:** Medium.
+- **Risks:** Checks on GitHub take longer, and both browsers need downloading.
 
 ## Plan for the chosen ideas
 

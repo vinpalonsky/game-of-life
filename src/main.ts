@@ -34,6 +34,7 @@ const store = new Store(deviceStorage())
 
 let size: Size = { width: 0, height: 0 }
 let camera: Camera = fit({ width: 1, height: 1 }, life)
+let opened = false
 let playing = false
 let tool: Tool = 'draw'
 let stamp: { name: string; note: string; cells: readonly Cell[] } | null = null
@@ -73,6 +74,11 @@ function showFrame(now: number): void {
     for (let i = 0; i < due.steps; i++) life.step()
     lastFrame = now
   }
+  draw()
+  if (playing) redraw()
+}
+
+function draw(): void {
   const ghostAt = pointer ?? cursor
   renderer.draw({
     life,
@@ -86,7 +92,6 @@ function showFrame(now: number): void {
   get('generation').textContent = numbers.format(life.generation)
   get('population').textContent = numbers.format(life.population)
   get('cells-word').textContent = life.population === 1 ? 'living cell' : 'living cells'
-  if (playing) redraw()
 }
 
 function palette() {
@@ -139,7 +144,12 @@ function toast(text: string, action?: { label: string; run: () => void }): void 
   }
   get('toast').classList.add('shown')
   clearTimeout(toastTimer)
-  toastTimer = window.setTimeout(hideToast, action ? 10_000 : 6_000)
+  const hide = () => {
+    // Stays while someone is about to use it
+    if (get('toast').matches(':hover, :focus-within')) toastTimer = window.setTimeout(hide, 2_000)
+    else hideToast()
+  }
+  toastTimer = window.setTimeout(hide, action ? 10_000 : 6_000)
 }
 
 function hideToast(): void {
@@ -199,6 +209,8 @@ let keepTimer = 0
 
 function keepBoard(): void {
   clearTimeout(keepTimer)
+  // A tab that was never shown has not loaded the visitor's board yet
+  if (!opened) return
   store.saveLast(encodeBoard(life))
 }
 
@@ -268,7 +280,7 @@ function choose(next: Tool): void {
 
 function showTool(): void {
   board.dataset.tool = stamp ? 'place' : tool
-  get('hint').textContent = stamp ? `${stamp.name}: ${stamp.note[0].toLowerCase()}${stamp.note.slice(1)}. Choose a place on the board.` : HINTS[tool]
+  get('hint').textContent = stamp ? `${stamp.name}: choose a place on the board.` : HINTS[tool]
   get('placing').hidden = !stamp
   for (const button of document.querySelectorAll<HTMLElement>('[data-tool]')) {
     if (button !== board) button.setAttribute('aria-pressed', String(!stamp && button.dataset.tool === tool))
@@ -510,7 +522,7 @@ function showSettings(): void {
   const { settings } = store
   speed.value = String(settings.speed)
   const perSecond = settings.speed === 1 ? '1 generation per second' : `${settings.speed} generations per second`
-  get('speed-text').textContent = perSecond
+  get('speed-text').textContent = `Speed: ${settings.speed} per second`
   speed.setAttribute('aria-valuetext', perSecond)
   start.value = settings.start
   density.value = String(settings.density)
@@ -619,13 +631,23 @@ function openLink(): boolean {
   }
   play(false)
   // Opening a link must not lose the board the visitor was working on
+  keepBoard()
   const mine = store.last()
-  if (mine && decodeBoard(mine)?.cells.length) store.add('Before opening a link', mine)
+  if (mine && decodeBoard(mine)?.cells.length) keepCopy(mine)
   show(shared)
   lookAtCells()
   listSaved()
   toast('Shared board opened. Press Play.')
   return true
+}
+
+function keepCopy(text: string): void {
+  const saved = store.boards()
+  if (saved.some((b) => b.board === text)) return
+  const base = 'Before opening a link'
+  let name = base
+  for (let i = 2; saved.some((b) => b.name === name); i++) name = `${base} (${i})`
+  store.add(name, text)
 }
 
 function openFirstBoard(): void {
@@ -653,15 +675,18 @@ setEdges(store.settings.edges)
 showSettings()
 showTool()
 
-let opened = false
 new ResizeObserver(([entry]) => {
   const { width, height } = entry.contentRect
   if (!width || !height) return
   size = { width, height }
   renderer.resize(size)
-  if (opened) return look(camera)
-  opened = true
-  openFirstBoard()
+  if (opened) look(camera)
+  else {
+    openFirstBoard()
+    opened = true
+  }
+  // Resizing empties the canvas, so it is drawn again at once to avoid a flash
+  draw()
 }).observe(board)
 
 window.addEventListener('hashchange', openLink)

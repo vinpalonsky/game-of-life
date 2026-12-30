@@ -2,6 +2,7 @@
   "name": "game-of-life",
   "private": true,
   "version": "1.0.0",
+  "description": "Conway’s Game of Life in the browser",
   "license": "MIT",
   "type": "module",
   "engines": {
@@ -15,6 +16,7 @@
     "test:browser": "playwright test"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@fontsource-variable/atkinson-hyperlegible-next": "^6.0.0",
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
