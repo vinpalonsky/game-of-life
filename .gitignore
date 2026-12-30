@@ -172,3 +172,8 @@ cython_debug/
 
 # PyPI configuration file
 .pypirc
+# Web version
+node_modules/
+dist/
+test-results/
+playwright-report/
