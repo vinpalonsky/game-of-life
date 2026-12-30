@@ -1,6 +1,6 @@
 import pytest
 
-import main as life
+import life
 
 # Generations until each built-in pattern repeats, and how far (rows, columns) it moved
 PATTERN_CYCLES = [
