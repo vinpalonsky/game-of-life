@@ -48,8 +48,7 @@ test('a click draws one cell, a fast drag has no gaps, a right-drag erases', asy
   await page.mouse.down()
   await page.mouse.move(x + 700, y + 300)
   await page.mouse.up()
-  const drawn = Number(await population(page).textContent())
-  expect(drawn).toBeGreaterThan(30)
+  await expect.poll(async () => Number(await population(page).textContent())).toBeGreaterThan(30)
   await page.mouse.move(x + 100, y + 300)
   await page.mouse.down({ button: 'right' })
   await page.mouse.move(x + 700, y + 300)
@@ -108,6 +107,8 @@ test('the same board number gives the same board, and Undo brings the old one ba
   await page.getByLabel('Fill with').selectOption('cells')
   await page.getByLabel('Board number', { exact: true }).fill('123')
   await page.getByRole('button', { name: 'Open this board number' }).click()
+  // The count changes with the next drawn frame
+  await expect(population(page)).not.toHaveText('3')
   const first = await population(page).textContent()
   await page.getByRole('button', { name: 'Undo' }).click()
   await expect(population(page)).toHaveText('3')

@@ -18,7 +18,7 @@ Every idea for this project, chosen or not. Ideas are never deleted; only their 
 - **Risks:** Fixing the border means choosing what lies beyond the edge. The suggestion is to join opposite edges (see idea 9).
 
 ### 2. Improve it and leave it perfect
-- **Status:** in progress
+- **Status:** done
 - **Now:** The game is a working first version, and "perfect" has no clear finish line.
 - **After:** "Perfect" means the chosen ideas are finished, no known bugs remain, the automated checks pass, it works on phones and with a keyboard, and the documentation matches the code.
 - **Difficulty:** Medium. **Impact:** High.
@@ -33,7 +33,7 @@ Every idea for this project, chosen or not. Ideas are never deleted; only their 
 - **Risks:** The rules would exist in both Python and TypeScript. Testing both against the same known patterns keeps them in agreement.
 
 ### 4. Publish it
-- **Status:** chosen
+- **Status:** done
 - **Now:** Only the source code is public.
 - **After:** The page is hosted for free on GitHub Pages, probably at `vinpalonsky.github.io/game-of-life`, and updates itself when `main` changes.
 - **Difficulty:** Easy. **Impact:** High.
@@ -216,7 +216,7 @@ Every idea for this project, chosen or not. Ideas are never deleted; only their 
 - **Difficulty:** Medium. **Impact:** High.
 
 ### 30. Automatic checks on GitHub
-- **Status:** in progress (written; it first runs when the branch is pushed)
+- **Status:** done
 - **Now:** Nothing checks a change before it reaches `main`.
 - **After:** GitHub Actions (free automation for public repositories) runs the tests on each change, and only publishes if they pass.
 - **Difficulty:** Easy. **Impact:** High.
@@ -251,7 +251,7 @@ Every idea for this project, chosen or not. Ideas are never deleted; only their 
 - **Risks:** Permission already given for a published version cannot practically be taken back.
 
 ### 35. Tidy the GitHub page
-- **Status:** chosen
+- **Status:** done
 - **Now:** The description calls it a "terminal" game although it opens a window, and the `RandomCells` branch contains nothing that `main` lacks.
 - **After:** The description, link and topics are correct, and the old branch is removed.
 - **Difficulty:** Easy. **Impact:** Low.
@@ -296,7 +296,7 @@ Every idea for this project, chosen or not. Ideas are never deleted; only their 
 
 ## Plan for the chosen ideas
 
-**Status:** stages 1 to 5 done; stage 6 is waiting for approval (2026-12-29). All work happens on the branch `improve-and-web`, one idea at a time, with small commits.
+**Status:** done and published on 2026-12-29. All work happens on the branch `improve-and-web`, one idea at a time, with small commits.
 
 1. **Python game (29, 5, 1, 9, 6, 7):** Write tests for the current behavior, separate the rules from the window, fix each bug with its own test, join the edges, switch to pygame-ce, and move the game to `python/`.
 2. **Web foundation (3, 8, 9, 29):** Build the TypeScript rules and check them against the same patterns as Python. Add a 512 by 320 board on a canvas, with pan, zoom and an edge setting.
