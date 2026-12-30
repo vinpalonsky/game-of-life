@@ -17,6 +17,16 @@ for (const theme of ['light', 'dark'] as const) {
     await page.locator('#board').focus()
     await page.keyboard.press('?')
     expect(await problems()).toEqual([])
+    await page.keyboard.press('Escape')
+    await page.getByRole('button', { name: 'Import a pattern' }).click()
+    await page.locator('#import-text').fill('oops')
+    expect(await problems()).toEqual([])
+    await page.keyboard.press('Escape')
+    await page.getByRole('button', { name: 'Block' }).click()
+    await page.keyboard.press('ArrowRight')
+    await page.keyboard.press('Enter')
+    await page.getByRole('button', { name: 'Export this board' }).click()
+    expect(await problems()).toEqual([])
   })
 }
 
@@ -33,7 +43,7 @@ test('the keyboard reaches every control and says what happens on the board', as
     await page.keyboard.press('Tab')
     reached.add(await page.evaluate(() => document.activeElement?.id || document.activeElement?.textContent?.trim() || ''))
   }
-  for (const id of ['play', 'next', 'speed', 'zoom-fit', 'start', 'seed', 'share', 'save-name', 'edges', 'theme', 'shortcuts', 'help']) {
+  for (const id of ['play', 'next', 'speed', 'zoom-fit', 'start', 'seed', 'share', 'save-name', 'import', 'export', 'edges', 'theme', 'shortcuts', 'help']) {
     expect(reached, id).toContain(id)
   }
 })

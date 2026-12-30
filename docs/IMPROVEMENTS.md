@@ -114,7 +114,7 @@ Every idea for this project, chosen or not. Ideas are never deleted; only their 
 - **Difficulty:** Medium. **Impact:** High.
 
 ### 15. Import and export patterns
-- **Status:** chosen (2026-12-29; plan waiting for approval)
+- **Status:** done
 - **Now:** Boards cannot leave the game.
 - **After:** The game reads and writes RLE, the text format most Game of Life sites and programs use.
 - **Difficulty:** Medium. **Impact:** Medium.

@@ -124,6 +124,10 @@
             <button type="submit">Save</button>
           </form>
           <ul id="saved"></ul>
+          <div class="row">
+            <button type="button" id="import">Import a pattern</button>
+            <button type="button" id="export">Export this board</button>
+          </div>
         </section>
 
         <section aria-labelledby="settings-title">
@@ -182,6 +186,37 @@
       <p>Your browser did not allow automatic copying.</p>
       <label class="field" for="link">Link to this board <input id="link" name="link" type="url" readonly></label>
       <form method="dialog"><button class="primary">Close</button></form>
+    </dialog>
+
+    <dialog id="import-dialog" aria-labelledby="import-title">
+      <h2 id="import-title">Import a pattern</h2>
+      <p>Paste a pattern in RLE, the text format most Game of Life sites and programs use. Files stay on your device.</p>
+      <label class="field" for="import-text">Pattern
+        <textarea id="import-text" name="pattern" rows="6" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="bo$2bo$3o!" aria-describedby="import-result" autofocus></textarea>
+      </label>
+      <label class="field" for="import-file">Or choose a file
+        <input id="import-file" name="pattern-file" type="file" accept=".rle,.txt,text/plain">
+      </label>
+      <p id="import-result" role="status"></p>
+      <div class="row">
+        <button type="button" id="import-place" class="primary">Place it on this board</button>
+        <button type="button" id="import-open">Open it as a new board</button>
+        <button type="button" class="plain" data-close>Cancel</button>
+      </div>
+    </dialog>
+
+    <dialog id="export-dialog" aria-labelledby="export-title">
+      <h2 id="export-title">Export this board</h2>
+      <p id="export-size"></p>
+      <label class="field" for="export-text">Pattern in RLE
+        <textarea id="export-text" name="exported-pattern" rows="8" readonly spellcheck="false"></textarea>
+      </label>
+      <p id="export-result" role="status"></p>
+      <div class="row">
+        <button type="button" id="export-copy" class="primary">Copy the text</button>
+        <button type="button" id="export-download">Download a file</button>
+        <button type="button" class="plain" data-close>Close</button>
+      </div>
     </dialog>
 
     <noscript><p class="noscript">The game needs JavaScript. Turn it on in your browser and reload the page.</p></noscript>
