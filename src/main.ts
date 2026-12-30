@@ -1,6 +1,7 @@
 import { cellAt, fit, keepOnBoard, lineBetween, pan, zoomAt, type Camera, type Size } from './camera'
 import { stepsDue } from './clock'
 import { boardFromLink, decodeBoard, encodeBoard, isBoardLink, shareLink, type Board } from './codec'
+import { Exchange } from './exchange'
 import { Guide } from './guide'
 import { listenToPointers } from './input'
 import { Life, type Cell } from './life'
@@ -37,7 +38,8 @@ let camera: Camera = fit({ width: 1, height: 1 }, life)
 let opened = false
 let playing = false
 let tool: Tool = 'draw'
-let stamp: { name: string; note: string; cells: readonly Cell[] } | null = null
+/** The pattern being placed. Only patterns from the library have an id. */
+let stamp: { id?: string; name: string; cells: readonly Cell[] } | null = null
 let pointer: Cell | null = null
 let cursor: Cell | null = null
 /** The board as it was when the current run started, and whether it was edited since. */
@@ -258,7 +260,12 @@ function setCell(row: number, col: number, alive: boolean): void {
 
 function placeAt(cell: Cell): void {
   if (!stamp) return
-  for (const [row, col] of centered(stamp.cells, ...cell)) life.set(row, col, true)
+  let outside = false
+  for (const [row, col] of centered(stamp.cells, ...cell)) {
+    if (life.contains(row, col)) life.set(row, col, true)
+    else outside = true
+  }
+  if (outside) toast('Part of it did not fit on the board and was left out.')
   announce(`${stamp.name} placed`)
   guide.did('draw')
   changed()
@@ -278,6 +285,15 @@ function choose(next: Tool): void {
   showTool()
 }
 
+/** Starts placing a pattern, zooming out if it would not fit in the view. */
+function hold(pattern: NonNullable<typeof stamp>): void {
+  stamp = pattern
+  showTool()
+  const { rows, cols } = sizeOf(pattern.cells)
+  const scale = Math.min(size.width / (cols + 4), size.height / (rows + 4))
+  if (scale < camera.scale) look({ ...camera, scale })
+}
+
 function showTool(): void {
   board.dataset.tool = stamp ? 'place' : tool
   get('hint').textContent = stamp ? `${stamp.name}: choose a place on the board.` : HINTS[tool]
@@ -286,7 +302,7 @@ function showTool(): void {
     if (button !== board) button.setAttribute('aria-pressed', String(!stamp && button.dataset.tool === tool))
   }
   for (const button of document.querySelectorAll<HTMLElement>('[data-pattern]')) {
-    button.setAttribute('aria-pressed', String(stamp?.name === button.dataset.pattern))
+    button.setAttribute('aria-pressed', String(stamp?.id === button.dataset.pattern))
   }
   redraw()
 }
@@ -298,21 +314,20 @@ function changeStamp(change: (cells: readonly Cell[]) => Cell[]): void {
 }
 
 function listPatterns(): void {
-  for (const { name, note, cells } of PATTERNS) {
+  for (const { id, name, note, cells } of PATTERNS) {
     const { rows, cols } = sizeOf(cells)
     const side = Math.max(rows, cols, 5)
     const path = cells.map(([row, col]) => `M${col + (side - cols) / 2} ${row + (side - rows) / 2}h.9v.9h-.9z`).join('')
     const button = document.createElement('button')
     button.type = 'button'
     button.title = note
-    button.dataset.pattern = name
+    button.dataset.pattern = id
     button.innerHTML = `<svg viewBox="0 0 ${side} ${side}" aria-hidden="true"><path d="${path}"/></svg>`
     // A soft hyphen, so the longest name can wrap
     button.append(name.replace('Pentadeca', 'Pentadeca\u00ad'))
     button.addEventListener('click', () => {
-      stamp = { name, note, cells }
       openPanel(false)
-      showTool()
+      hold({ id, name, cells })
       announce(`${name}. ${note}. Choose a place on the board.`)
     })
     get('patterns').append(button)
@@ -567,6 +582,11 @@ onClick('repeat', () => {
 })
 onClick('clear', () => { openPanel(false); clearBoard() })
 onClick('share', () => void share())
+onClick('import', () => exchange.openImport())
+onClick('export', () => {
+  if (life.population) exchange.openExport(life.alive(), life.generation)
+  else toast('There is nothing to export. Draw something first.')
+})
 onClick('help', openHelp)
 onClick('guide-again', () => { openPanel(false); guide.start(); panel.scrollTo({ top: 0 }) })
 for (const button of document.querySelectorAll<HTMLElement>('.dock [data-tool]')) {
@@ -599,6 +619,21 @@ for (const { shown, does } of SHORTCUTS) {
   row.querySelector('dd')!.textContent = does
   get('keys').append(row)
 }
+
+const exchange = new Exchange({
+  place(pattern) {
+    openPanel(false)
+    hold(pattern)
+    announce(`${pattern.name}. Choose a place on the board.`)
+    board.focus({ preventScroll: true })
+  },
+  open({ name, cells }) {
+    openPanel(false)
+    replace(`“${name}” is open. Press Play.`, () => life.load(centered(cells, life.rows / 2, life.cols / 2)))
+    lookAtCells()
+    board.focus({ preventScroll: true })
+  },
+})
 
 // ---------- Start ----------
 

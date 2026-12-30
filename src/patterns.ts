@@ -40,7 +40,13 @@ export const PATTERNS: readonly Pattern[] = [
 ]
 
 export function sizeOf(cells: readonly Cell[]): { rows: number; cols: number } {
-  return { rows: Math.max(...cells.map((c) => c[0])) + 1, cols: Math.max(...cells.map((c) => c[1])) + 1 }
+  let rows = 0
+  let cols = 0
+  for (const [row, col] of cells) {
+    rows = Math.max(rows, row + 1)
+    cols = Math.max(cols, col + 1)
+  }
+  return { rows, cols }
 }
 
 /** A quarter turn clockwise. */

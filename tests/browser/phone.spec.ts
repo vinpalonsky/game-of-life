@@ -57,3 +57,18 @@ test('nothing is cut off at common sizes, also after rotating', async ({ page })
     expect((await boardBox(page)).height, `board at ${size.width}`).toBeGreaterThan(180)
   }
 })
+
+test('the import window fits a phone and leads to placing', async ({ page }) => {
+  await openEmpty(page)
+  await page.getByRole('button', { name: 'Menu' }).tap()
+  await page.getByRole('button', { name: 'Import a pattern' }).tap()
+  await page.locator('#import-text').fill('#N Glider\nbo$2bo$3o!')
+  const dialog = (await page.locator('#import-dialog').boundingBox())!
+  expect(dialog.x).toBeGreaterThanOrEqual(0)
+  expect(dialog.x + dialog.width).toBeLessThanOrEqual(page.viewportSize()!.width)
+  await page.getByRole('button', { name: 'Place it on this board' }).tap()
+  await expect(page.locator('#panel')).toBeHidden()
+  const { x, y, width, height } = await boardBox(page)
+  await page.touchscreen.tap(x + width / 2, y + height / 2)
+  await expect(population(page)).toHaveText('5')
+})

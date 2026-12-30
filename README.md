@@ -20,9 +20,10 @@ This project has two versions: the web page, and the [original Python game](#the
 - Change the speed, advance one generation at a time, or return to where the run started
 - Join the edges of the board or close them with walls
 - Save boards on your device, or share them with a link
+- Import and export patterns in RLE, the text format used by [LifeWiki](https://conwaylife.com/wiki/) and most Game of Life programs
 - Play without internet after the first visit, and install it like an app
 
-The page has no trackers and loads nothing from other websites. Boards stay on your device. A shared board travels inside the link itself, in a part that browsers don't send to the server.
+The page has no trackers and loads nothing from other websites. Boards and imported files stay on your device. A shared board travels inside the link itself, in a part that browsers don't send to the server.
 
 ## Controls
 
@@ -66,6 +67,7 @@ It is written in TypeScript, with no interface framework, and drawn on a canvas.
 | `camera.ts`, `render.ts`, `theme.ts` | Zoom and position, drawing, and colors |
 | `input.ts` | Mouse, pen and touch |
 | `codec.ts`, `store.ts` | Boards as text for links, and saving on the device |
+| `rle.ts`, `exchange.ts` | Reading and writing RLE, and its import and export windows |
 | `guide.ts` | The introduction for first-time visitors |
 | `main.ts` | Connects everything to the page |
 | `sw.js` | Playing without internet |

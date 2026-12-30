@@ -114,11 +114,12 @@ Every idea for this project, chosen or not. Ideas are never deleted; only their 
 - **Difficulty:** Medium. **Impact:** High.
 
 ### 15. Import and export patterns
-- **Status:** proposed (left for later)
+- **Status:** done
 - **Now:** Boards cannot leave the game.
 - **After:** The game reads and writes RLE, the text format most Game of Life sites and programs use.
 - **Difficulty:** Medium. **Impact:** Medium.
 - **Risks:** Imported text must be checked and limited in size.
+- **Plan:** A new file, `src/rle.ts`, reads and writes the format, with tests written first. The menu gets an "Import a pattern" window that accepts pasted text or a file, then offers to place it on the current board or open it as a new one. Export copies the living cells as text or downloads an `.rle` file. Patterns for other rules, larger than the board or damaged are refused with an explanation.
 
 ### 16. Share a board with a link
 - **Status:** done
