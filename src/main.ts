@@ -322,6 +322,7 @@ function listPatterns(): void {
 listenToPointers(board, {
   start(_x, _y, erase) {
     cursor = null
+    hideToast()
     openPanel(false)
     if (erase) {
       paintAlive = false
@@ -389,6 +390,7 @@ board.addEventListener('keydown', (event) => {
   }
   if (event.key === 'Enter' && cursor) {
     event.preventDefault()
+    hideToast()
     if (stamp) return placeAt(cursor)
     const alive = tool === 'erase' ? false : !life.isAlive(...cursor)
     life.set(...cursor, alive)
@@ -689,7 +691,10 @@ new ResizeObserver(([entry]) => {
   draw()
 }).observe(board)
 
-window.addEventListener('hashchange', openLink)
+window.addEventListener('hashchange', () => {
+  // Before that, openFirstBoard will read the link itself
+  if (opened) openLink()
+})
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) keepBoard()
 })

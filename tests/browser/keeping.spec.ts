@@ -32,3 +32,26 @@ test('all controls fit in one row on a laptop', async ({ page }) => {
   await openEmpty(page)
   expect((await page.locator('.dock').boundingBox())!.height).toBeLessThan(80)
 })
+
+test('a link that arrives while the page is still opening is not replaced', async ({ page }) => {
+  await page.addInitScript(() => {
+    const Real = window.ResizeObserver
+    window.ResizeObserver = class extends Real {
+      constructor(run: ResizeObserverCallback) { super((entries, self) => setTimeout(() => run(entries, self), 500)) }
+    }
+  })
+  await page.goto('./')
+  await page.evaluate((hash) => { location.hash = hash }, BLOCK)
+  await expect(page.getByText('Shared board opened')).toBeVisible()
+  await page.waitForTimeout(700)
+  await expect(population(page)).toHaveText('4')
+})
+
+test('Undo is not offered once new drawing would be lost', async ({ page }) => {
+  await openEmpty(page)
+  await drawLine(page)
+  await page.keyboard.press('c')
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible()
+  await page.mouse.click(300, 300)
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeHidden()
+})
