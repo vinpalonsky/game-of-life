@@ -1,19 +1,12 @@
+import json
+from pathlib import Path
+
 import pytest
 
 import life
 
-# Generations until each built-in pattern repeats, and how far (rows, columns) it moved
-PATTERN_CYCLES = [
-    ("block", 1, (0, 0)),
-    ("beehive", 1, (0, 0)),
-    ("loaf", 1, (0, 0)),
-    ("toad", 2, (0, 0)),
-    ("pentadecathlon", 15, (0, 0)),
-    ("glider", 4, (1, 1)),
-    ("lightweight spaceship", 4, (0, 2)),
-    ("middleweight spaceship", 4, (0, 2)),
-    ("heavyweight spaceship", 4, (0, 2)),
-]
+# Known results, also used by the tests of the web version
+KNOWN = json.loads((Path(__file__).resolve().parents[2] / "tests/known-results.json").read_text())
 
 
 def empty_board():
@@ -51,12 +44,23 @@ def test_crowded_cell_dies():
     assert (10, 10) not in evolve(plus)
 
 
-@pytest.mark.parametrize("index, cycle", list(enumerate(PATTERN_CYCLES)), ids=[c[0] for c in PATTERN_CYCLES])
-def test_built_in_pattern_repeats(index, cycle):
-    _, period, (rows, cols) = cycle
-    start = {(35 + y, 50 + x) for x, y in life.PATTERN_SHAPES[index]["shape"]}
+@pytest.mark.parametrize("known", KNOWN["patterns"], ids=lambda known: known["name"])
+def test_known_pattern_repeats(known):
+    start = {(35 + r, 50 + c) for r, c in known["cells"]}
+    rows, cols = known["shift"]
 
-    assert evolve(start, period) == {(r + rows, c + cols) for r, c in start}
+    assert evolve(start, known["period"]) == {(r + rows, c + cols) for r, c in start}
+
+
+def test_built_in_patterns_are_the_known_ones():
+    built_in = [sorted([y, x] for x, y in pattern["shape"]) for pattern in life.PATTERN_SHAPES]
+    assert built_in == [known["cells"] for known in KNOWN["patterns"]]
+
+
+def test_crowded_board_matches_known_result():
+    soup = KNOWN["soup"]
+    end = evolve({tuple(cell) for cell in soup["start"]}, soup["generations"])
+    assert end == {tuple(cell) for cell in soup["end"]}
 
 
 def test_random_start_adds_cells():
